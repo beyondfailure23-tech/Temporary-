@@ -6864,11 +6864,68 @@ function renderTop3Teaser(count, title, dateText) {
 // ══════════════════════════════════════════════════
 //  WHATSAPP SHARE
 // ══════════════════════════════════════════════════
+let _shareLinkCurrent = '';
+
 function shareOnWhatsApp(title, subject, noteId) {
   const base = location.origin + location.pathname;
   const link = noteId ? `${base}?n=${encodeURIComponent(noteId)}` : base;
-  const msg = `📚 ${title}👇\n${link}`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+  _shareLinkCurrent = link;
+
+  // Mobile / PWA: phone ki normal share sheet (WhatsApp, Telegram, Instagram, Copy link...)
+  if (navigator.share) {
+    navigator.share({ title, text: `📚 ${title}\n${subject} — CA Notes`, url: link }).catch(() => {});
+    return;
+  }
+  // Desktop / purane browser: chhota apna share sheet
+  openShareFallback(title, subject, link);
+}
+
+function openShareFallback(title, subject, link) {
+  const old = document.getElementById('share-fallback');
+  if (old) old.remove();
+
+  const msg = `📚 *${title}*\n${subject} — CA Notes\n\n🔗 ${link}`;
+  const wa = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  const tg = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`📚 ${title} — ${subject}`)}`;
+
+  const el = document.createElement('div');
+  el.id = 'share-fallback';
+  el.className = 'modal-overlay open';
+  el.onclick = e => { if (e.target === el) el.remove(); };
+  el.innerHTML = `
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-title">📤 Share</div>
+      <a class="subject-card" style="margin:0 0 10px;text-decoration:none" href="${wa}" target="_blank" rel="noopener">
+        <div class="sub-num" style="background:#25D36622;color:#25D366">💬</div>
+        <div class="sub-info"><div class="sub-name">WhatsApp</div></div>
+      </a>
+      <a class="subject-card" style="margin:0 0 10px;text-decoration:none" href="${tg}" target="_blank" rel="noopener">
+        <div class="sub-num" style="background:#229ED922;color:#229ED9">✈️</div>
+        <div class="sub-info"><div class="sub-name">Telegram</div></div>
+      </a>
+      <div class="subject-card" style="margin:0" onclick="copyShareLink()">
+        <div class="sub-num" style="background:#64748B22;color:#64748B">📋</div>
+        <div class="sub-info"><div class="sub-name">Copy link</div></div>
+      </div>
+    </div>`;
+  document.body.appendChild(el);
+}
+
+async function copyShareLink() {
+  try {
+    await navigator.clipboard.writeText(_shareLinkCurrent);
+  } catch (e) {
+    const t = document.createElement('textarea');
+    t.value = _shareLinkCurrent;
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand('copy');
+    t.remove();
+  }
+  const f = document.getElementById('share-fallback');
+  if (f) f.remove();
+  toast('Link copied! 📋', 'success');
 }
 
 // ══════════════════════════════════════════════════

@@ -195,7 +195,7 @@
 .theme-card { border-radius: 16px; overflow: hidden; border: 2px solid var(--border); background: var(--white); }
 .theme-half {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  height: 78px; cursor: pointer; text-align: center; padding: 0 6px;
+  height: 64px; cursor: pointer; text-align: center; padding: 0 6px;
 }
 .theme-half-name { font-weight: 900; font-size: 15px; letter-spacing: -.3px; text-transform: uppercase; line-height: 1.05; }
 .theme-half-hex { font-size: 9px; font-weight: 700; margin-top: 5px; padding: 2px 8px; border-radius: 20px; border: 1px solid currentColor; opacity: .8; }
@@ -6704,7 +6704,7 @@ function bfThemeValid(t) {
 }
 
 function applyTheme(t) {
-  if (!bfThemeValid(t)) t = 'light';
+  if (!bfThemeValid(t)) t = BF_DEFAULT_THEME;
   document.documentElement.setAttribute('data-theme', t);
   try { localStorage.setItem('theme', t); } catch (e) {}
   updateDarkIcon(t === 'dark' || t.endsWith('-dark'));
@@ -6748,13 +6748,11 @@ function renderThemeSheet() {
     const p = BF_PALETTES[k];
     const dActive = cur === k + '-dark', lActive = cur === k + '-light';
     return `<div class="theme-card ${dActive || lActive ? 'theme-active' : ''}">
-      <div class="theme-half ${dActive ? 'theme-active' : ''}" style="background:${p.D};color:${p.L};--tick-fg:${p.D}" onclick="applyTheme('${k}-dark')">
+      <div class="theme-half ${dActive ? 'theme-active' : ''}" style="background:${p.D};color:${p.L};--tick-fg:${p.D}" onclick="applyTheme('${k}-dark')" aria-label="${p.dn}">
         <span class="theme-tick"></span>
-        <div class="theme-half-name">${p.dn}</div><div class="theme-half-hex">${p.D}</div>
       </div>
-      <div class="theme-half ${lActive ? 'theme-active' : ''}" style="background:${p.L};color:${p.D};--tick-fg:${p.L}" onclick="applyTheme('${k}-light')">
+      <div class="theme-half ${lActive ? 'theme-active' : ''}" style="background:${p.L};color:${p.D};--tick-fg:${p.L}" onclick="applyTheme('${k}-light')" aria-label="${p.ln}">
         <span class="theme-tick"></span>
-        <div class="theme-half-name">${p.ln}</div><div class="theme-half-hex">${p.L}</div>
       </div>
     </div>`;
   }).join('');
@@ -6769,9 +6767,18 @@ function closeThemeSheet() {
 }
 
 // Load saved theme
-let savedTheme = 'light';
-try { savedTheme = localStorage.getItem('theme') || 'light'; } catch (e) {}
-if (!bfThemeValid(savedTheme)) savedTheme = 'light';
+const BF_DEFAULT_THEME = 'indigo-light'; // Vanilla
+let savedTheme = BF_DEFAULT_THEME;
+try {
+  savedTheme = localStorage.getItem('theme') || BF_DEFAULT_THEME;
+  // One-time move: everyone on the old Light default gets Vanilla
+  if (!localStorage.getItem('theme_v2')) {
+    if (savedTheme === 'light') savedTheme = BF_DEFAULT_THEME;
+    localStorage.setItem('theme_v2', '1');
+    localStorage.setItem('theme', savedTheme);
+  }
+} catch (e) {}
+if (!bfThemeValid(savedTheme)) savedTheme = BF_DEFAULT_THEME;
 document.documentElement.setAttribute('data-theme', savedTheme);
 document.addEventListener('DOMContentLoaded', () => applyTheme(savedTheme));
 

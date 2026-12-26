@@ -3401,7 +3401,7 @@ async function googleSignIn() {
     name.value = (googleIdUser.displayName || '').replace(/[^A-Za-z ]/g, '').trim();
     showAuthScreen('profile');
   } catch (e) {
-    show('Sign-in was not completed. Please try again.');
+    show('Sign-in was not completed (' + (e.code || e.message) + ')'); console.log(e);
   } finally {
     btn.disabled = false; btn.textContent = 'Continue with Google';
   }

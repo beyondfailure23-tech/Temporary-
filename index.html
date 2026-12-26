@@ -2791,62 +2791,29 @@ body {
     <div class="modal-handle"></div>
     <div class="modal-title">👋 Welcome!</div>
 
-    <div id="auth-login">
-      <div class="field-group">
-        <label class="field-label">Phone Number *</label>
-        <input class="field-input" type="tel" id="login-phone-input" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric">
-        <div class="field-error" id="login-phone-error"></div>
-      </div>
-      <div class="field-group" id="login-password-group">
-        <label class="field-label">Password *</label>
-        <div class="pw-wrap">
-          <input class="field-input" type="password" id="login-password-input" placeholder="Your password" maxlength="30" autocomplete="current-password">
-          <button type="button" class="pw-eye" onclick="togglePwVisibility('login-password-input', this)">👁</button>
-        </div>
-        <div class="field-error" id="login-password-error"></div>
-        <div style="text-align:right;margin-top:6px;"><a href="#" onclick="forgotPassword(event)" style="font-size:12px;color:var(--inter);font-weight:600;">Forgot password?</a></div>
-      </div>
-      <div class="field-group" id="login-newpw-group" style="display:none;">
-        <label class="field-label">Create a password *</label>
-        <div class="pw-wrap">
-          <input class="field-input" type="password" id="login-newpw-input" placeholder="At least 4 characters" maxlength="30" autocomplete="new-password">
-          <button type="button" class="pw-eye" onclick="togglePwVisibility('login-newpw-input', this)">👁</button>
-        </div>
-        <div class="field-error" id="login-newpw-error"></div>
-      </div>
-      <button type="button" class="btn-primary blue" id="login-submit-btn" onclick="submitLogin()">Login</button>
-      <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--muted);">
-        New here? <a href="#" onclick="event.preventDefault();showAuthScreen('signup')" style="color:var(--inter);font-weight:700;">Sign up</a>
-      </div>
+    <div id="auth-google">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Continue with your Google account.</p>
+      <button type="button" class="btn-primary blue" id="google-btn" onclick="googleSignIn()">Continue with Google</button>
+      <div class="field-error" id="google-error"></div>
+      <div id="restore-cancel" style="display:none;text-align:center;margin-top:12px;"><a href="#" onclick="event.preventDefault();cancelRestore()" style="color:var(--inter);font-weight:700;font-size:13px;">Cancel</a></div>
     </div>
 
-    <div id="auth-signup" style="display:none;">
+    <div id="auth-restore" style="display:none;">
       <div class="field-group">
-        <label class="field-label">Your Name *</label>
-        <input class="field-input" type="text" id="signup-name-input" placeholder="e.g. Aditya Kumar" maxlength="40">
-        <div class="field-error" id="signup-name-error"></div>
-      </div>
-      <div class="field-group">
-        <label class="field-label">Phone Number *</label>
+        <label class="field-label">Old Mobile Number</label>
         <input class="field-input" type="tel" id="signup-phone-input" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric">
         <div class="field-error" id="signup-phone-error"></div>
       </div>
-      <div class="field-group">
-        <label class="field-label">Create Password *</label>
-        <div class="pw-wrap">
-          <input class="field-input" type="password" id="signup-password-input" placeholder="At least 4 characters" maxlength="30" autocomplete="new-password">
-          <button type="button" class="pw-eye" onclick="togglePwVisibility('signup-password-input', this)">👁</button>
-        </div>
-        <div class="field-error" id="signup-password-error"></div>
-      </div>
-      <button type="button" class="btn-primary blue" id="signup-next-btn" onclick="submitSignupNext()">Next &rarr;</button>
-      <div style="text-align:center;margin-top:12px;font-size:13px;color:var(--muted);">
-        Already registered? <a href="#" onclick="event.preventDefault();showAuthScreen('login')" style="color:var(--inter);font-weight:700;">Login</a>
-      </div>
+      <button type="button" class="btn-primary blue" id="restore-btn" onclick="submitRestore()">Restore my data</button>
+      <div style="text-align:center;margin-top:12px;"><a href="#" onclick="event.preventDefault();cancelRestore()" style="color:var(--inter);font-weight:700;font-size:13px;">Back</a></div>
     </div>
 
-    <div id="auth-signup2" style="display:none;">
-      <button type="button" class="ep-back" onclick="showAuthScreen('signup')">&larr; Back</button>
+    <div id="auth-profile" style="display:none;">
+      <div class="field-group">
+        <label class="field-label">Your Name *</label>
+        <input class="field-input" type="text" id="signup-name-input" maxlength="40">
+        <div class="field-error" id="signup-name-error"></div>
+      </div>
       <div class="field-group">
         <label class="field-label">Profile (optional)</label>
         <div class="avatar-upload-box" onclick="document.getElementById('login-file-input').click()">
@@ -2874,6 +2841,8 @@ body {
         <div class="field-error" id="login-level-error"></div>
       </div>
       <button type="button" class="btn-primary blue" id="signup-continue-btn" onclick="submitSignupPage2()">Continue ✓</button>
+      <div id="new-user-ask" style="display:none;text-align:center;font-size:13px;color:var(--text);margin-top:4px;">Are you a new user? If yes, tap the button once more.</div>
+      <div style="text-align:center;margin-top:12px;"><a href="#" onclick="event.preventDefault();showAuthScreen('restore')" style="color:var(--inter);font-weight:700;font-size:13px;">Old user? Restore your data</a></div>
     </div>
   </div>
 </div>
@@ -2921,13 +2890,6 @@ body {
       <div class="avatar-picker-grid" id="avatar-picker-grid"></div>
     </div>
 
-    <div class="field-group" id="pw-change-box">
-      <label class="field-label">Change Password</label>
-      <input class="field-input" type="password" id="pw-old" placeholder="Current password" autocomplete="current-password">
-      <input class="field-input" type="password" id="pw-new" placeholder="New password (min 4 characters)" style="margin-top:8px;" autocomplete="new-password">
-      <div class="field-error" id="pw-status"></div>
-      <button type="button" class="ep-mode-btn" style="width:100%;margin-top:8px;" onclick="changePassword()">Update Password</button>
-    </div>
     <button class="btn-primary blue" onclick="saveProfileEdit()">Save Changes ✓</button>
   </div>
 </div>
@@ -3054,6 +3016,9 @@ body {
     <div class="profile-drawer-item" onclick="closeProfileDrawer(); openSavedNotes();">
       <span class="profile-drawer-icon">🔖</span> Saved Notes
     </div>
+    <div class="profile-drawer-item" id="drawer-restore" style="display:none;" onclick="openRestore();">
+      <span class="profile-drawer-icon">♻️</span> Restore old data
+    </div>
     <div class="profile-drawer-item" onclick="closeProfileDrawer(); openMyScorecard();">
       <span class="profile-drawer-icon">📊</span> My Scorecard
     </div>
@@ -3077,8 +3042,8 @@ body {
 const SHEET_ID = '1qHokwwWblFu89KAJhEs_eUMaoyk1aaJMcBd1sKIvp8g';
 const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
 const ANNOUNCE_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Announcements`;
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyaRM2lYgtpeIsYXoFQwX5izJhc95OEK2RJ0J-BbqfGZpdLJ6_zmlf0ySEWdEZ-Sp-w/exec';
-const LEADERBOARD_URL = 'https://script.google.com/macros/s/AKfycbyaRM2lYgtpeIsYXoFQwX5izJhc95OEK2RJ0J-BbqfGZpdLJ6_zmlf0ySEWdEZ-Sp-w/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwaYQoArGNXRCoEWSFn-PZVuWiQZQmAuv39YPPnwumgoZGEz9j_ukf7Z5-x4U435pRm/exec';
+const LEADERBOARD_URL = 'https://script.google.com/macros/s/AKfycbwaYQoArGNXRCoEWSFn-PZVuWiQZQmAuv39YPPnwumgoZGEz9j_ukf7Z5-x4U435pRm/exec';
 const MCQ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=MCQs`;
 
 const CA_LEVELS = {
@@ -3263,44 +3228,43 @@ function populateLoginLevelOptions() {
 }
 populateLoginLevelOptions();
 
+// ── FIREBASE (Google sign-in) ── apni firebaseConfig yahan paste karo
+const firebaseConfig = {
+  apiKey: 'AIzaSyCaYcQcjxZt-4TfMfY9jIO9Uf8ODnEomw4',
+  authDomain: 'beyond-failure-3a615.firebaseapp.com',
+  projectId: 'beyond-failure-3a615',
+  appId: '1:209738233201:web:3226816d93b10cffed72d0'
+};
+const googleReady = () => !firebaseConfig.apiKey.startsWith('PASTE');
+let fb = null, fbLoading = null, googleIdUser = null;
+
+function loadFirebase() {
+  if (!fbLoading) {
+    const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    fbLoading = Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js')])
+      .then(([app, auth]) => { fb = { auth, instance: auth.getAuth(app.initializeApp(firebaseConfig)) }; })
+      .catch(e => { fbLoading = null; throw e; });
+  }
+  return fbLoading;
+}
+
 function loadUser() {
   const saved = localStorage.getItem('bf_user');
   if (saved) {
     try {
-      state.user = JSON.parse(saved);
-      renderProfileChip();
-      restorePlannerFromCloud(); // multi-device restore (Step 4)
-      retryPendingProfileSync();
-      return;
+      const u = JSON.parse(saved);
+      // Purane login wale ko ek baar Google se login karna hoga
+      if (u.google || !googleReady()) {
+        state.user = u;
+        renderProfileChip();
+        restorePlannerFromCloud(); // multi-device restore (Step 4)
+        retryPendingProfileSync();
+        return;
+      }
     } catch(e) {}
   }
-  // Not logged in yet — will check as soon as phone is entered, keep modal open till then
   openModal('modal-login');
-
-  // As soon as phone is typed, check for an existing record (auto-fill name if phone is already registered)
-  const phoneInput = document.getElementById('login-phone-input');
-  let checkTimer = null;
-  phoneInput.addEventListener('input', () => {
-    clearTimeout(checkTimer);
-    const phone = phoneInput.value.trim();
-    if (phone.length !== 10) return;
-    checkTimer = setTimeout(async () => {
-      try {
-        const res = await fetch(`${SCRIPT_URL}?type=login&phone=${phone}&t=${Date.now()}`);
-        const json = await res.json();
-        if (json.found) {
-          if (json.photo) state.userPhotoPending = json.photo;
-          if (json.banner) state.userBannerPending = json.banner;
-          if (json.bannerPos) state.userBannerPosPending = json.bannerPos;
-          if (json.level) {
-            const course = json.level.startsWith('CMA') ? 'cma' : 'ca';
-            setLoginCourse(course);
-            document.getElementById('login-level-input').value = json.level;
-          }
-        }
-      } catch(e) { console.log('Login check error:', e); }
-    }, 400);
-  });
+  if (googleReady()) loadFirebase().catch(() => {}); // pehle se load, taaki popup block na ho
 }
 
 function isValidMobile(number) {
@@ -3344,54 +3308,18 @@ function postJson(obj) {
   }).then(r => r.json());
 }
 
-function isTrustedDevice(phone) {
-  try {
-    const d = JSON.parse(localStorage.getItem('bf_device') || 'null');
-    return !!(d && d.phone === phone && d.token);
-  } catch (e) { return false; }
-}
-
-function updatePwVisibility() {
-  const phone = document.getElementById('login-phone-input').value.trim();
-  const trusted = phone.length === 10 && isTrustedDevice(phone);
-  document.getElementById('login-password-group').style.display = trusted ? 'none' : '';
-  document.getElementById('login-newpw-group').style.display = 'none';
-}
-
-function getPwLock(phone) {
-  try { return JSON.parse(localStorage.getItem('bf_pwlock_' + phone) || '{"count":0,"until":0}'); }
-  catch (e) { return { count: 0, until: 0 }; }
-}
-
-function registerPwFail(phone) {
-  const lk = getPwLock(phone);
-  lk.count = (lk.count || 0) + 1;
-  if (lk.count >= 5) { lk.until = Date.now() + 30000; lk.count = 0; }
-  localStorage.setItem('bf_pwlock_' + phone, JSON.stringify(lk));
-}
-
-function resetPwLock(phone) {
-  localStorage.removeItem('bf_pwlock_' + phone);
-}
-
 function togglePwVisibility(inputId, btn) {
   const input = document.getElementById(inputId);
   input.type = input.type === 'password' ? 'text' : 'password';
   btn.textContent = input.type === 'password' ? '👁' : '🙈';
 }
 
-function forgotPassword(e) {
-  e.preventDefault();
-  const phone = document.getElementById('login-phone-input').value.trim();
-  const text = `Please reset my password. Phone: ${phone || '-'}`;
-  window.open(`https://wa.me/916201558312?text=${encodeURIComponent(text)}`, '_blank');
-}
-
 function showAuthScreen(which) {
-  document.getElementById('auth-login').style.display = which === 'login' ? '' : 'none';
-  document.getElementById('auth-signup').style.display = which === 'signup' ? '' : 'none';
-  document.getElementById('auth-signup2').style.display = which === 'signup2' ? '' : 'none';
-  if (which === 'signup2') { renderLoginAvatarGrid(); updateLoginPreview(); }
+  const show = (id, on) => { document.getElementById(id).style.display = on ? '' : 'none'; };
+  show('auth-google', which === 'google');
+  show('auth-restore', which === 'restore');
+  show('auth-profile', which === 'profile');
+  if (which === 'profile') { renderLoginAvatarGrid(); updateLoginPreview(); }
 }
 
 function renderLoginAvatarGrid() {
@@ -3416,17 +3344,14 @@ function updateLoginPreview() {
   else el.textContent = loginChosenAvatar || '👤';
 }
 
-let pendingSignup = null;
-
 function finishLogin(res, phone, name, level) {
   localStorage.setItem('bf_device', JSON.stringify({ phone, token: res.token }));
   state.user = {
-    phone, name, level,
-    photo: res.photo || '', banner: res.banner || '', bannerPos: '',
+    phone, name, level, google: true,
+    photo: res.photo || '', banner: res.banner || '', bannerPos: res.bannerPos || '',
     avatar: (!pendingAvatarBase64 && loginChosenAvatar) ? loginChosenAvatar : ''
   };
   localStorage.setItem('bf_user', JSON.stringify(state.user));
-  pendingSignup = null;
   closeModal('modal-login');
   try { localStorage.setItem(visitKey(), String(Date.now())); } catch (e) {}
   scheduleVisitCount();
@@ -3444,177 +3369,129 @@ function finishLogin(res, phone, name, level) {
   }
 }
 
-async function submitLogin() {
-  const phone = document.getElementById('login-phone-input').value.trim();
-  clearFieldError('login-phone-input', 'login-phone-error');
-  clearFieldError('login-password-input', 'login-password-error');
-  clearFieldError('login-newpw-input', 'login-newpw-error');
-  if (!isValidMobile(phone)) {
-    showFieldError('login-phone-input', 'login-phone-error', 'Please enter your valid number');
+async function googleSignIn() {
+  const err = document.getElementById('google-error');
+  const show = m => { err.textContent = m; err.classList.add('show'); };
+  err.classList.remove('show');
+  if (/FBAN|FBAV|Instagram|Telegram|Line\/|; wv\)/i.test(navigator.userAgent)) {
+    show('Google sign-in does not work in this in-app browser. Please open the site in Chrome.');
     return;
   }
-
-  const btn = document.getElementById('login-submit-btn');
-  btn.textContent = 'Logging in...'; btn.disabled = true;
+  if (!googleReady()) { show('Login is not set up yet.'); return; }
+  const btn = document.getElementById('google-btn');
+  btn.disabled = true; btn.textContent = 'Please wait...';
   try {
-    const info = await postJson({ type: 'auth_check', phone });
-    if (!info.found) {
-      showFieldError('login-phone-input', 'login-phone-error', 'New user. Please sign up first.');
-      return;
-    }
-
-    // Existing student jiska password nahi hai: naya password banwao
-    if (!info.hasPassword) {
-      document.getElementById('login-password-group').style.display = 'none';
-      document.getElementById('login-newpw-group').style.display = '';
-      const npw = document.getElementById('login-newpw-input').value;
-      if (npw.length < 4) {
-        showFieldError('login-newpw-input', 'login-newpw-error', 'Create a password (at least 4 characters).');
-        return;
-      }
-      const res = await postJson({ type: 'auth_finish', phone, name: info.name, level: info.level, password: npw });
-      if (res.status !== 'ok') { toast('Login failed: ' + (res.msg || 'try again'), 'error'); return; }
-      finishLogin(res, phone, info.name, info.level);
-      return;
-    }
-
-    // Password wala student
-    const lk = getPwLock(phone);
-    if (Date.now() < lk.until) {
-      const secs = Math.ceil((lk.until - Date.now()) / 1000);
-      showFieldError('login-password-input', 'login-password-error', `Too many wrong tries. Wait ${secs} seconds.`);
-      return;
-    }
-
-    const passwordHidden = document.getElementById('login-password-group').style.display === 'none';
-    let token = '';
-    if (passwordHidden && isTrustedDevice(phone)) {
-      const d = JSON.parse(localStorage.getItem('bf_device'));
-      const v = await postJson({ type: 'auth_verify', phone, token: d.token });
-      if (v.ok) token = v.token;
-      else {
-        localStorage.removeItem('bf_device');
-        document.getElementById('login-password-group').style.display = '';
-        showFieldError('login-password-input', 'login-password-error', 'Please enter your password.');
-        return;
+    await loadFirebase();
+    const provider = new fb.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    googleIdUser = (await fb.auth.signInWithPopup(fb.instance, provider)).user;
+    if (restoreMode) { showAuthScreen('restore'); return; }
+    let res = await googleCall({});
+    if (res.status === 'need_profile') {
+      // Purana phone/browser: data apne aap restore
+      const old = savedLogin();
+      if (old.phone) {
+        const r = await googleCall({ action: 'restore', phone: old.phone, token: old.token });
+        if (r.status === 'ok') res = r;
       }
     }
-
-    if (!token) {
-      const pw = document.getElementById('login-password-input').value;
-      if (pw.length < 4) {
-        showFieldError('login-password-input', 'login-password-error', 'Please enter your password.');
-        return;
-      }
-      const v = await postJson({ type: 'auth_verify', phone, password: pw });
-      if (v.locked) {
-        showFieldError('login-password-input', 'login-password-error', `Too many wrong tries. Wait ${Math.ceil((Number(v.wait) || 60) / 60)} min.`);
-        return;
-      }
-      if (!v.ok) {
-        registerPwFail(phone);
-        showFieldError('login-password-input', 'login-password-error', 'Wrong password. Try again.');
-        return;
-      }
-      resetPwLock(phone);
-      token = v.token;
-    }
-
-    const res = await postJson({ type: 'auth_finish', phone, name: info.name, level: info.level, token });
-    if (res.status !== 'ok') { toast('Login failed: ' + (res.msg || 'try again'), 'error'); return; }
-    finishLogin(res, phone, info.name, info.level);
+    if (res.status === 'ok') { finishLogin(res, res.phone, res.name, res.level); return; }
+    if (res.status !== 'need_profile') { show('Login failed. Please try again.'); return; }
+    const name = document.getElementById('signup-name-input');
+    name.value = (googleIdUser.displayName || '').replace(/[^A-Za-z ]/g, '').trim();
+    showAuthScreen('profile');
   } catch (e) {
-    toast('Network error, please try again', 'error');
+    show('Sign-in was not completed. Please try again.');
   } finally {
-    btn.textContent = 'Login'; btn.disabled = false;
+    btn.disabled = false; btn.textContent = 'Continue with Google';
   }
 }
 
-async function submitSignupNext() {
-  const name = document.getElementById('signup-name-input').value.trim();
-  const phone = document.getElementById('signup-phone-input').value.trim();
-  const pw = document.getElementById('signup-password-input').value;
-  ['signup-name-input', 'signup-phone-input', 'signup-password-input'].forEach(id =>
-    clearFieldError(id, id.replace('-input', '-error')));
+const RESTORE_UNTIL = Date.parse('2027-01-25T23:59:59+05:30');
+let restoreMode = false;
+let newUserConfirmed = false;
 
-  let hasError = false;
-  if (!isValidName(name)) { showFieldError('signup-name-input', 'signup-name-error', 'Please enter your valid name'); hasError = true; }
-  if (!isValidMobile(phone)) { showFieldError('signup-phone-input', 'signup-phone-error', 'Please enter your valid number'); hasError = true; }
-  if (pw.length < 4) { showFieldError('signup-password-input', 'signup-password-error', 'Password must be at least 4 characters.'); hasError = true; }
-  if (hasError) return;
+async function googleCall(extra) {
+  return postJson(Object.assign({ type: 'google_login', idToken: await googleIdUser.getIdToken() }, extra));
+}
 
-  const btn = document.getElementById('signup-next-btn');
-  btn.textContent = 'Checking...'; btn.disabled = true;
+function savedLogin() {
   try {
-    const info = await postJson({ type: 'auth_check', phone });
-    if (info.found) {
-      showFieldError('signup-phone-input', 'signup-phone-error', 'This number is already registered. Please login.');
-      return;
+    const d = JSON.parse(localStorage.getItem('bf_device') || 'null');
+    const u = JSON.parse(localStorage.getItem('bf_user') || 'null');
+    const phone = String((u && u.phone) || (d && d.phone) || '');
+    if (!/^\d{10}$/.test(phone)) return {};
+    return { phone, token: d && d.phone === phone ? d.token : '' };
+  } catch (e) { return {}; }
+}
+
+function openRestore() {
+  closeProfileDrawer();
+  restoreMode = true;
+  document.getElementById('restore-cancel').style.display = '';
+  showAuthScreen('google');
+  openModal('modal-login');
+  loadFirebase().catch(() => {});
+}
+
+function cancelRestore() {
+  if (restoreMode) { restoreMode = false; document.getElementById('restore-cancel').style.display = 'none'; closeModal('modal-login'); }
+  else showAuthScreen('profile');
+}
+
+async function submitRestore() {
+  const phone = document.getElementById('signup-phone-input').value.trim();
+  clearFieldError('signup-phone-input', 'signup-phone-error');
+  const err = m => showFieldError('signup-phone-input', 'signup-phone-error', m);
+  if (!isValidMobile(phone)) { err('Please enter your valid number'); return; }
+  if (!googleIdUser) { showAuthScreen('google'); return; }
+  const btn = document.getElementById('restore-btn');
+  btn.textContent = 'Restoring...'; btn.disabled = true;
+  try {
+    const old = savedLogin();
+    const res = await googleCall({ action: 'restore', phone, token: old.phone === phone ? old.token : '' });
+    if (res.status === 'ok') {
+      finishLogin(res, res.phone, res.name, res.level);
+      toast('Your data is restored ✅', 'success');
+      if (restoreMode) setTimeout(() => location.reload(), 1200);
     }
-    pendingSignup = { name, phone, password: pw };
-    showAuthScreen('signup2');
+    else if (res.msg === 'LINKED_OTHER') err('This number is already linked. Please sign in with ' + res.hint);
+    else if (res.msg === 'NOT_FOUND') err('No account found with this number.');
+    else if (res.msg === 'CLOSED') err('Restore is now closed.');
+    else err('Could not restore. Please try again.');
   } catch (e) {
     toast('Network error, please try again', 'error');
   } finally {
-    btn.textContent = 'Next \u2192'; btn.disabled = false;
+    btn.textContent = 'Restore my data'; btn.disabled = false;
   }
 }
 
 async function submitSignupPage2() {
+  const name = document.getElementById('signup-name-input').value.trim();
   const level = document.getElementById('login-level-input').value;
+  clearFieldError('signup-name-input', 'signup-name-error');
   clearFieldError('login-level-input', 'login-level-error');
-  if (!level) { showFieldError('login-level-input', 'login-level-error', 'Please select your level'); return; }
-  if (!pendingSignup) { showAuthScreen('signup'); return; }
-
+  let bad = false;
+  if (!isValidName(name)) { showFieldError('signup-name-input', 'signup-name-error', 'Please enter your valid name'); bad = true; }
+  if (!level) { showFieldError('login-level-input', 'login-level-error', 'Please select your level'); bad = true; }
+  if (bad) return;
+  if (!googleIdUser) { showAuthScreen('google'); return; }
   const btn = document.getElementById('signup-continue-btn');
+  if (!newUserConfirmed) {
+    newUserConfirmed = true;
+    document.getElementById('new-user-ask').style.display = '';
+    btn.textContent = "Yes, I'm new - Continue";
+    return;
+  }
   btn.textContent = 'Saving...'; btn.disabled = true;
   try {
-    const p = pendingSignup;
-    const res = await postJson({ type: 'auth_finish', phone: p.phone, name: p.name, level, password: p.password });
-    if (res.status === 'ok') { finishLogin(res, p.phone, p.name, level); return; }
-    if (res.msg === 'WRONG_PASSWORD') {
-      toast('This number is already registered. Please login.', 'error');
-      showAuthScreen('login');
-    } else if (res.msg === 'PASSWORD_REQUIRED') {
-      toast('Password must be at least 4 characters.', 'error');
-      showAuthScreen('signup');
-    } else {
-      toast('Sign up failed: ' + (res.msg || 'try again'), 'error');
-    }
+    const res = await googleCall({ action: 'create', name, level });
+    if (res.status === 'ok') finishLogin(res, res.phone, res.name, res.level);
+    else toast('Sign up failed, please try again', 'error');
   } catch (e) {
     toast('Network error, please try again', 'error');
   } finally {
     btn.textContent = 'Continue ✓'; btn.disabled = false;
-  }
-}
-
-async function changePassword() {
-  const oldPw = document.getElementById('pw-old').value;
-  const newPw = document.getElementById('pw-new').value;
-  const st = document.getElementById('pw-status');
-  st.textContent = '';
-  st.classList.remove('show');
-  if (newPw.length < 4) {
-    st.textContent = 'New password must be at least 4 characters';
-    st.classList.add('show');
-    return;
-  }
-  const phone = state.user.phone;
-  let token = '';
-  try { const d = JSON.parse(localStorage.getItem('bf_device') || 'null'); if (d && d.phone === phone) token = d.token; } catch (e) {}
-  try {
-    const res = await postJson({ type: 'change_password', phone, oldPassword: oldPw, token, newPassword: newPw });
-    if (res.status === 'ok') {
-      localStorage.setItem('bf_device', JSON.stringify({ phone, token: res.token }));
-      document.getElementById('pw-old').value = '';
-      document.getElementById('pw-new').value = '';
-      toast('Password updated ✅', 'success');
-    } else {
-      st.textContent = res.msg === 'WRONG_PASSWORD' ? 'Current password is wrong' : 'Could not update password';
-      st.classList.add('show');
-    }
-  } catch (e) {
-    toast('Network error, please try again', 'error');
   }
 }
 
@@ -4035,29 +3912,6 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { syncProfileFromServer(); kvRestore(); }
 });
 
-document.getElementById('login-phone-input').addEventListener('input', updatePwVisibility);
-document.getElementById('login-phone-input').addEventListener('keydown', e => {
-  if (e.key !== 'Enter') return;
-  e.preventDefault();
-  if (document.getElementById('login-password-group').style.display !== 'none') document.getElementById('login-password-input').focus();
-  else submitLogin();
-});
-document.getElementById('login-password-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); submitLogin(); }
-});
-document.getElementById('login-newpw-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); submitLogin(); }
-});
-document.getElementById('signup-name-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('signup-phone-input').focus(); }
-});
-document.getElementById('signup-phone-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('signup-password-input').focus(); }
-});
-document.getElementById('signup-password-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') { e.preventDefault(); submitSignupNext(); }
-});
-
 // ══════════════════════════════════════════════════
 //  USER DATA SYNC (same account, all devices)
 //  Synced: saved notes, adhoora test, test results. Dark mode device par alag.
@@ -4157,6 +4011,8 @@ function renderProfileChip() {
   const drawerName = document.getElementById('profile-drawer-name');
   const cover = document.getElementById('profile-drawer-cover');
   chip.style.display = 'block';
+  document.getElementById('drawer-restore').style.display =
+    String(state.user.phone).startsWith('u') && Date.now() < RESTORE_UNTIL ? '' : 'none';
 
   if (state.user.photo) {
     const imgHTML = `<img src="${state.user.photo}" alt="profile" />`;

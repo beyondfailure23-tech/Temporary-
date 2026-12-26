@@ -3263,7 +3263,10 @@ function loadUser() {
       }
     } catch(e) {}
   }
-  openModal('modal-login');
+  // Login zaroori, par pehli visit ke 30 sec baad (refresh se time dobara shuru nahi hota)
+  const first = Number(localStorage.getItem('bf_first_visit')) || Date.now();
+  localStorage.setItem('bf_first_visit', first);
+  setTimeout(() => openModal('modal-login'), Math.max(0, first + 30000 - Date.now()));
   if (googleReady()) loadFirebase().catch(() => {}); // pehle se load, taaki popup block na ho
 }
 

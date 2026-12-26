@@ -3347,10 +3347,17 @@ function updateLoginPreview() {
   else el.textContent = loginChosenAvatar || '👤';
 }
 
+function maskEmail(mail) {
+  if (!mail) return '';
+  const [n, d] = mail.split('@');
+  return (n.length > 6 ? n.slice(0, 4) + '******' + n.slice(-2) : n.slice(0, 2) + '******') + '@' + d;
+}
+
 function finishLogin(res, phone, name, level) {
   localStorage.setItem('bf_device', JSON.stringify({ phone, token: res.token }));
   state.user = {
     phone, name, level, google: true,
+    email: maskEmail(googleIdUser && googleIdUser.email),
     photo: res.photo || '', banner: res.banner || '', bannerPos: res.bannerPos || '',
     avatar: (!pendingAvatarBase64 && loginChosenAvatar) ? loginChosenAvatar : ''
   };
@@ -4036,6 +4043,14 @@ function renderProfileChip() {
   if (cover) cover.innerHTML = (state.user.banner ? `<img class="cover-img" src="${state.user.banner}" alt="">` : '') + `<button type="button" class="banner-edit-btn" onclick="event.stopPropagation();bannerAction();">${state.user.banner ? 'Edit photo' : 'Add photo'}</button>`;
 
   drawerName.textContent = state.user.name;
+  let mailEl = document.getElementById('profile-drawer-email');
+  if (!mailEl) {
+    mailEl = document.createElement('div');
+    mailEl.id = 'profile-drawer-email';
+    mailEl.style.cssText = 'font-size:12px;color:var(--muted);word-break:break-all;';
+    drawerName.after(mailEl);
+  }
+  mailEl.textContent = state.user.email || '';
   const drawerLevel = document.getElementById('profile-drawer-level');
   if (drawerLevel) drawerLevel.textContent = state.user.level ? `${state.user.level} Student` : '';
 
@@ -4992,12 +5007,19 @@ async function goToNotes(levelKey, subject) {
   list.innerHTML = filtered.map(n => noteCardHTML(n)).join('');
 }
 
+// Share ke liye har note ki alag key (sheet ki id khali ya duplicate ho tab bhi sahi note khule)
+function noteKey(n) {
+  let h = 5381;
+  for (const c of [n.level, n.subject, n.desc, n.link].join('|')) h = (h * 33 + c.charCodeAt(0)) >>> 0;
+  return 'k' + h.toString(36);
+}
+
 function noteCardHTML(n) {
   const safeLink = n.link.startsWith('http') ? n.link : '#';
   const title = escHtml(n.title).replace(/'/g, "\\'");
   const subj = escHtml(n.subject || '').replace(/'/g, "\\'");
   const saved = isNoteSaved(n.id);
-  return `<div style="position:relative;margin-bottom:12px;" data-nid="${escHtml(n.id)}">
+  return `<div style="position:relative;margin-bottom:12px;" data-nid="${noteKey(n)}">
     <a class="note-card" href="${safeLink}" target="_blank" rel="noopener" style="margin-bottom:0;padding-right:110px;">
       <div class="note-icon">📄</div>
       <div class="note-info">
@@ -5008,7 +5030,7 @@ function noteCardHTML(n) {
     </a>
     <div class="note-actions">
       <button class="note-save-btn ${saved ? 'saved' : ''}" data-note-id="${escHtml(n.id)}" onclick="event.preventDefault();event.stopPropagation();toggleSaveNote('${n.id}', this)">${saved ? '🔖' : '📑'}</button>
-      <button class="note-share-btn" onclick="event.preventDefault();event.stopPropagation();shareOnWhatsApp('${title}','${subj}','${escHtml(n.id)}')">
+      <button class="note-share-btn" onclick="event.preventDefault();event.stopPropagation();shareOnWhatsApp('${title}','${subj}','${noteKey(n)}')">
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
         Share
       </button>
@@ -7121,12 +7143,12 @@ async function openPendingDeepLink() {
   pendingDeepNote = '';
   try { history.replaceState(null, '', location.pathname); } catch(e) {}
   const notes = await fetchNotes();
-  const n = notes.find(x => x.id === id);
+  const n = notes.find(x => noteKey(x) === id) || notes.find(x => x.id === id); // dusra: purane links
   if (!n) { toast('Ye note ab available nahi hai', 'error'); return; }
   updateNav('');
   await openNoteLocation(n);
   setTimeout(() => {
-    const el = document.querySelector('.screen.active [data-nid="' + id.replace(/"/g, '\\"') + '"]');
+    const el = document.querySelector('.screen.active [data-nid="' + noteKey(n) + '"]');
     if (!el) return;
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el.classList.add('note-highlight');
@@ -7260,7 +7282,7 @@ scheduleVisitCount();
 renderCourseFolders();
 fetchYouTubeVideos();
 // Refresh karne par usi page pe raho jahan the (app resume 30s+ background pe Home wala logic alag se chalta hai)
-queueMicrotask(() => { if (pendingDeepNote) { if (state.user) openPendingDeepLink(); } else restoreLastRoute(); }); // script poori load hone ke baad chale (let variables ready)
+queueMicrotask(() => { if (pendingDeepNote) openPendingDeepLink(); else restoreLastRoute(); }); // script poori load hone ke baad chale (let variables ready)
 
 // ══════════════════════════════════════════════════
 //  CA INTER TRACKER (FULL DATA & LOGIC)

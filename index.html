@@ -2816,16 +2816,9 @@ body {
         <div class="field-error" id="signup-name-error"></div>
       </div>
       <div class="field-group">
-        <label class="field-label">Profile (optional)</label>
-        <div class="avatar-upload-box" onclick="document.getElementById('login-file-input').click()">
-          <div class="avatar-preview-circle" id="login-avatar-preview">👤</div>
-          <div style="flex:1;">
-            <div style="font-size:13px;font-weight:700;color:var(--text);">Upload a photo</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Or choose an avatar below</div>
-          </div>
-        </div>
-        <input type="file" id="login-file-input" accept="image/*" style="display:none;" onchange="handleAvatarSelection(event)">
-        <div class="login-avatar-grid" id="login-avatar-grid"></div>
+        <label class="field-label">Phone Number *</label>
+        <input class="field-input" type="tel" id="contact-phone-input" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric">
+        <div class="field-error" id="contact-phone-error"></div>
       </div>
       <div class="field-group">
         <label class="field-label">Course *</label>
@@ -2867,6 +2860,7 @@ body {
       <div class="field-error" id="edit-level-error"></div>
     </div>
 
+    <div hidden>
     <div class="field-group">
       <label class="field-label">Profile Picture</label>
       <div class="ep-mode-toggle">
@@ -2874,7 +2868,9 @@ body {
         <button type="button" class="ep-mode-btn" id="mode-avatar-btn" onclick="setAvatarMode('avatar')">Choose Avatar</button>
       </div>
     </div>
+    </div>
 
+    <div hidden>
     <div class="field-group" id="photo-mode-box">
       <div class="avatar-upload-box" onclick="document.getElementById('avatar-file-input').click()">
         <div class="avatar-preview-circle" id="edit-avatar-preview">👤</div>
@@ -2885,10 +2881,13 @@ body {
       </div>
       <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="handleAvatarSelection(event)">
     </div>
+    </div>
 
+    <div hidden>
     <div class="field-group" id="avatar-mode-box" style="display:none;">
       <label class="field-label">Choose Avatar</label>
       <div class="avatar-picker-grid" id="avatar-picker-grid"></div>
+    </div>
     </div>
 
     <button class="btn-primary blue" onclick="saveProfileEdit()">Save Changes ✓</button>
@@ -3004,7 +3003,7 @@ body {
 <div class="profile-drawer" id="profile-drawer">
   <div class="profile-drawer-cover" id="profile-drawer-cover" onclick="openPhotoViewer(state.user && state.user.banner)"></div>
   <div class="profile-drawer-header">
-    <div class="profile-drawer-avatar" id="profile-drawer-avatar" onclick="openPhotoViewer(state.user && state.user.photo)"></div>
+    <div class="profile-drawer-avatar" id="profile-drawer-avatar"></div>
     <div class="profile-drawer-name-wrap">
       <div class="profile-drawer-name" id="profile-drawer-name"></div>
       <div class="profile-drawer-level" id="profile-drawer-level"></div>
@@ -3043,8 +3042,8 @@ body {
 const SHEET_ID = '1qHokwwWblFu89KAJhEs_eUMaoyk1aaJMcBd1sKIvp8g';
 const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json`;
 const ANNOUNCE_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=Announcements`;
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwaYQoArGNXRCoEWSFn-PZVuWiQZQmAuv39YPPnwumgoZGEz9j_ukf7Z5-x4U435pRm/exec';
-const LEADERBOARD_URL = 'https://script.google.com/macros/s/AKfycbwaYQoArGNXRCoEWSFn-PZVuWiQZQmAuv39YPPnwumgoZGEz9j_ukf7Z5-x4U435pRm/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyaRM2lYgtpeIsYXoFQwX5izJhc95OEK2RJ0J-BbqfGZpdLJ6_zmlf0ySEWdEZ-Sp-w/exec';
+const LEADERBOARD_URL = 'https://script.google.com/macros/s/AKfycbyaRM2lYgtpeIsYXoFQwX5izJhc95OEK2RJ0J-BbqfGZpdLJ6_zmlf0ySEWdEZ-Sp-w/exec';
 const MCQ_SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=MCQs`;
 
 const CA_LEVELS = {
@@ -3255,7 +3254,7 @@ function loadUser() {
     try {
       const u = JSON.parse(saved);
       // Purane login wale ko ek baar Google se login karna hoga
-      if (u.google || !googleReady()) {
+      if ((u.google && u.phone && u.name) || !googleReady()) {
         state.user = u;
         renderProfileChip();
         restorePlannerFromCloud(); // multi-device restore (Step 4)
@@ -3323,7 +3322,7 @@ function showAuthScreen(which) {
   show('auth-google', which === 'google');
   show('auth-restore', which === 'restore');
   show('auth-profile', which === 'profile');
-  if (which === 'profile') { renderLoginAvatarGrid(); updateLoginPreview(); }
+  
 }
 
 function renderLoginAvatarGrid() {
@@ -3355,6 +3354,7 @@ function maskEmail(mail) {
 }
 
 function finishLogin(res, phone, name, level) {
+  if (!phone || !name) throw new Error('server not updated'); // adhoora jawab: kuch bhi save mat karo
   localStorage.setItem('bf_device', JSON.stringify({ phone, token: res.token }));
   state.user = {
     phone, name, level, google: true,
@@ -3390,7 +3390,7 @@ async function googleSignIn() {
   }
   if (!googleReady()) { show('Login is not set up yet.'); return; }
   const btn = document.getElementById('google-btn');
-  btn.disabled = true; btn.textContent = 'Please wait...';
+  btn.disabled = true; btn.textContent = 'Signing you in... please wait';
   try {
     await loadFirebase();
     const provider = new fb.auth.GoogleAuthProvider();
@@ -3442,7 +3442,13 @@ function openRestore() {
   document.getElementById('restore-cancel').style.display = '';
   showAuthScreen('google');
   openModal('modal-login');
-  loadFirebase().catch(() => {});
+  // Google se pehle se signed in ho to seedha number wala box
+  loadFirebase().then(() => fb.instance.authStateReady()).then(() => {
+    if (restoreMode && fb.instance.currentUser) {
+      googleIdUser = fb.instance.currentUser;
+      showAuthScreen('restore');
+    }
+  }).catch(() => {});
 }
 
 function cancelRestore() {
@@ -3485,6 +3491,9 @@ async function submitSignupPage2() {
   let bad = false;
   if (!isValidName(name)) { showFieldError('signup-name-input', 'signup-name-error', 'Please enter your valid name'); bad = true; }
   if (!level) { showFieldError('login-level-input', 'login-level-error', 'Please select your level'); bad = true; }
+  const contact = document.getElementById('contact-phone-input').value.trim();
+  clearFieldError('contact-phone-input', 'contact-phone-error');
+  if (!isValidMobile(contact)) { showFieldError('contact-phone-input', 'contact-phone-error', 'Please enter your valid number'); bad = true; }
   if (bad) return;
   if (!googleIdUser) { showAuthScreen('google'); return; }
   const btn = document.getElementById('signup-continue-btn');
@@ -3496,7 +3505,7 @@ async function submitSignupPage2() {
   }
   btn.textContent = 'Saving...'; btn.disabled = true;
   try {
-    const res = await googleCall({ action: 'create', name, level });
+    const res = await googleCall({ action: 'create', name, level, contact });
     if (res.status === 'ok') finishLogin(res, res.phone, res.name, res.level);
     else toast('Sign up failed, please try again', 'error');
   } catch (e) {
@@ -4025,21 +4034,11 @@ function renderProfileChip() {
   document.getElementById('drawer-restore').style.display =
     String(state.user.phone).startsWith('u') && Date.now() < RESTORE_UNTIL ? '' : 'none';
 
-  if (state.user.photo) {
-    const imgHTML = `<img src="${state.user.photo}" alt="profile" />`;
-    avatar.innerHTML = imgHTML;
-    drawerAvatar.innerHTML = imgHTML;
-    avatar.style.background = drawerAvatar.style.background = 'transparent';
-  } else if (state.user.avatar) {
-    avatar.textContent = state.user.avatar;
-    drawerAvatar.textContent = state.user.avatar;
-    avatar.style.background = drawerAvatar.style.background = getAvatarColor(state.user.avatar);
-  } else {
-    const initial = state.user.name.trim().charAt(0).toUpperCase();
-    avatar.textContent = initial;
-    drawerAvatar.textContent = initial;
-    avatar.style.background = drawerAvatar.style.background = '';
-  }
+  // Sabhi students ke profile mein Beyond Failure ka logo
+  [avatar, drawerAvatar].forEach(el => {
+    el.innerHTML = `<img src="icon-192.png" alt="BF" onerror="this.parentElement.textContent='BF'">`;
+    el.style.background = '';
+  });
 
   if (cover) cover.innerHTML = (state.user.banner ? `<img class="cover-img" src="${state.user.banner}" alt="">` : '') + `<button type="button" class="banner-edit-btn" onclick="event.stopPropagation();bannerAction();">${state.user.banner ? 'Edit photo' : 'Add photo'}</button>`;
 
@@ -4123,8 +4122,7 @@ function openEditProfile() {
   pendingBannerBase64 = null;
   document.getElementById('avatar-file-input').value = '';
   document.getElementById('avatar-upload-status').textContent = 'Choose a photo from your gallery';
-  setAvatarMode(state.user?.photo ? 'photo' : 'avatar');
-  refreshEditPreview();
+  avatarMode = 'none'; // photo/avatar badalna band
 
   openModal('modal-edit-profile');
 }

@@ -147,7 +147,8 @@
 [data-theme*="-"] .q-num-badge { background: var(--a); color: var(--o); box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
 [data-theme*="-"] .level-card.ca::before,
 [data-theme*="-"] .ca .level-arrow { background: var(--a); }
-[data-theme*="-"] .ca .level-arrow { color: var(--o); }
+[data-theme*="-"] .ca .level-arrow,
+[data-theme*="-"] .inter .level-arrow { color: var(--o); }
 [data-theme*="-"] .ca .level-badge { background: var(--inter-bg); color: var(--a); border-color: var(--inter-border); }
 [data-theme*="-"] .login-course-btn.selected-ca { background: var(--a); border-color: var(--a); color: var(--o); }
 [data-theme*="-"] .option-btn.selected { border-color: var(--a); background: var(--inter-bg); color: var(--a); }
@@ -335,6 +336,7 @@ body {
 .glow-border.inter { --g1: #3B82F6; --g2: #8B5CF6; }
 .glow-border.final { --g1: #8B5CF6; --g2: #EC4899; }
 .glow-border.cma { --g1: #14B8A6; --g2: #3B82F6; }
+.glow-border.yt-green { --g1: #22C55E; --g2: #86EFAC; border-color: rgba(34,197,94,0.45); }
 .glow-border.announce-card { --g1: #B45309; --g2: #F59E0B; }
 .glow-border::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
@@ -2580,7 +2582,7 @@ body {
       <div class="level-card inter glow-border" onclick="openCAInterTracker()">
         <div class="level-icon-wrap">📘</div>
         <div class="level-info">
-          <div class="level-badge" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;">Jan 2027 Attempt</div>
+          <div class="level-badge" style="background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE;">May 2027 Attempt</div>
           <div class="level-name">CA Intermediate</div>
           <div class="level-desc">All 6 Papers • 3-Tier Revision • Backlogs • Daily Tracker</div>
           <div class="level-footer">
@@ -2645,7 +2647,7 @@ body {
         </div>
         <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:#BFDBFE;">
           <span id="tr-rev-counts">R1: 0 | R2: 0 | R3: 0</span>
-          <span>Attempt: Jan 2027</span>
+          <span>Attempt: May 2027</span>
         </div>
       </div>
 
@@ -4102,8 +4104,10 @@ function renderProfileChip() {
 //  Date change karni ho (ICAI schedule badle) to sirf yahan edit karo.
 // ══════════════════════════════════════════════════
 const EXAM_COUNTDOWNS = {
-  'CA Intermediate': { date: new Date(2027, 0, 2), label: 'CA Inter • Jan 2027 Exam', sub: 'Starts 2 January 2027' },
-  'CA Foundation':   { date: new Date(2027, 0, 3), label: 'CA Foundation • Jan 2027 Exam', sub: 'Starts 3 January 2027' }
+  // date = timer kis din 0 hoga (paper se ek din pehle)
+  'CA Foundation':   { date: new Date(2027, 4, 14), label: 'CA Foundation • May 2027 Exam', sub: 'Starts 15 May 2027' },
+  'CA Intermediate': { date: new Date(2027, 4, 3),  label: 'CA Inter • May 2027 Exam',      sub: 'Starts 4 May 2027' },
+  'CA Final':        { date: new Date(2027, 4, 2),  label: 'CA Final • May 2027 Exam',      sub: 'Starts 3 May 2027' }
 };
 
 function renderExamCountdown() {
@@ -4118,7 +4122,7 @@ function renderExamCountdown() {
   if (days < 0) { box.classList.remove('show'); return; }
 
   document.getElementById('exam-cd-title').textContent = conf.label;
-  document.getElementById('exam-cd-sub').textContent = days === 0 ? 'Exam starts today — All the best! 🎯' : conf.sub;
+  document.getElementById('exam-cd-sub').textContent = days === 0 ? 'Exam starts tomorrow — All the best! 🎯' : conf.sub;
   document.getElementById('exam-cd-num').textContent = days;
   box.classList.add('show');
 }
@@ -4613,7 +4617,7 @@ async function goToCourseHub(course) {
     { key: 'masterresources', emoji: '📦', label: 'Master Resources', sub: 'General notes, modules, resources', count: notes.filter(n => n.level === mrKey).length, action: `goToMasterResources('${course}')` },
     { key: 'testseries', emoji: '🏆', label: 'Test Series', sub: 'PYQ, RTP, MTP & MCQ Tests', count: notes.filter(n => n.level === tsKey).length, action: `goToTestSeries('${course}')` }
   ];
-  html += extras.map(it => `<div class="subject-card" onclick="${it.action}">
+  html += extras.map(it => `<div class="subject-card glow-border ${course}" onclick="${it.action}">
       <div class="sub-num" style="background:${color}22;color:${color}">${it.emoji}</div>
       <div class="sub-info">
         <div class="sub-name">${it.label}</div>
@@ -4636,7 +4640,8 @@ function subjectCardHTML(name, dataLevel, badgeLabel, color, notes) {
   const clickAction = isMCQ ? `goToMCQSubjects('${dataLevel}')`
     : isBundle ? `goToStudyBundle('${dataLevel}')`
     : `goToNotes('${dataLevel}', '${safeName}')`;
-  return `<div class="subject-card" onclick="${clickAction}">
+  const tier = dataLevel.includes('foundation') ? 'foundation' : dataLevel.includes('inter') ? 'inter' : 'final';
+  return `<div class="subject-card glow-border ${tier}" onclick="${clickAction}">
       <div class="sub-num" style="background:${color}22;color:${color}">${badgeLabel}</div>
       <div class="sub-info">
         <div class="sub-name">${name}</div>
@@ -7218,7 +7223,7 @@ async function fetchYouTubeVideos() {
     const homeCardWrap = document.getElementById('yt-home-card-wrap');
     if (featured) {
       homeCardWrap.innerHTML = `
-      <div class="yt-home-card" onclick="window.open('https://www.youtube.com/watch?v=${featured.video_id}','_blank')">
+      <div class="yt-home-card glow-border yt-green" onclick="window.open('https://www.youtube.com/watch?v=${featured.video_id}','_blank')">
         <img class="yt-home-thumb" src="https://img.youtube.com/vi/${featured.video_id}/hqdefault.jpg" alt="">
         <div class="yt-home-info">
           <div class="yt-home-tag">▶ NEW ON YOUTUBE</div>
